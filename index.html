@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>UOM 电子执照快捷卡</title>
+<meta name="description" content="CAAC UOM 无人机电子执照持有人验真快捷页" />
+<style>
+  :root {
+    --primary: #0a3d6e;
+    --primary-light: #1a5fa0;
+    --accent: #e8a838;
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --text-secondary: #5a6470;
+    --success: #1a8a4c;
+    --danger: #c0392b;
+    --border: #e0e4ea;
+    --shadow: 0 4px 20px rgba(10, 61, 110, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #eef2f7 0%, #d9e2ee 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 40px;
+    color: var(--text);
+  }
+
+  /* ===== 顶部导航条 ===== */
+  .top-bar {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .top-bar .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ===== 执照卡片 ===== */
+  .license-card {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(10, 61, 110, 0.35);
+  }
+  .license-card::before {
+    content: "";
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .license-card::after {
+    content: "";
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(232, 168, 56, 0.12);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+  .card-header .label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+  .card-header .title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .card-header .badge {
+    background: var(--accent);
+    color: #2a1a00;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .card-body {
+    margin-top: 22px;
+    position: relative;
+    z-index: 1;
+  }
+  .info-row {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    font-size: 14px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .key {
+    width: 90px;
+    flex-shrink: 0;
+    opacity: 0.7;
+    font-size: 13px;
+  }
+  .info-row .val {
+    font-weight: 600;
+    word-break: break-all;
+  }
+
+  .card-footer {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .card-footer .validity {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+  .card-footer .seal {
+    width: 52px; height: 52px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+    line-height: 1.2;
+    transform: rotate(-12deg);
+    opacity: 0.9;
+  }
+
+  /* ===== 功能按钮区 ===== */
+  .actions {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px 12px;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(10, 61, 110, 0.3);
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent {
+    background: var(--accent);
+    color: #2a1a00;
+    box-shadow: 0 4px 14px rgba(232, 168, 56, 0.3);
+  }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    grid-column: span 2;
+  }
+  .btn .icon { font-size: 22px; }
+  .btn .sub { font-size: 11px; font-weight: 400; opacity: 0.8; }
+
+  /* ===== 验真说明 ===== */
+  .verify-section {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 20px;
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .verify-section h3 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .verify-steps {
+    list-style: none;
+    counter-reset: step;
+  }
+  .verify-steps li {
+    counter-increment: step;
+    padding: 8px 0 8px 36px;
+    position: relative;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    border-bottom: 1px solid var(--border);
+  }
+  .verify-steps li:last-child { border-bottom: none; }
+  .verify-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 8px;
+    width: 24px; height: 24px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ===== 二维码区 ===== */
+  .qrcode-section {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 16px;
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .qrcode-section h3 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .qrcode-placeholder {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 12px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    gap: 8px;
+  }
+  .qrcode-placeholder .qr-icon { font-size: 40px; opacity: 0.4; }
+  .qrcode-section .hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== 免责声明 ===== */
+  .disclaimer {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: rgba(192, 57, 43, 0.06);
+    border: 1px solid rgba(192, 57, 43, 0.15);
+    border-radius: 10px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--danger); }
+
+  /* ===== NFC写入提示 ===== */
+  .nfc-tip {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 14px;
+    padding: 14px 18px;
+    background: rgba(26, 138, 76, 0.06);
+    border: 1px solid rgba(26, 138, 76, 0.2);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .nfc-tip code {
+    background: rgba(10,61,110,0.08);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--primary);
+  }
+
+  /* ===== 底部 ===== */
+  .footer {
+    margin-top: 24px;
+    font-size: 11px;
+    color: #999;
+    text-align: center;
+  }
+  .footer a { color: var(--primary); text-decoration: none; }
+
+  /* ===== 弹窗 ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal .modal-icon { font-size: 48px; margin-bottom: 12px; }
+  .modal h3 { font-size: 18px; margin-bottom: 8px; color: var(--primary); }
+  .modal p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+  .modal .btn-close {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 32px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ===== 复制提示 ===== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部状态条 -->
+<div class="top-bar">
+  <div class="dot"></div>
+  <span>本页为个人执照快捷卡 · 最终验真以 UOM 官方为准</span>
+</div>
+
+<!-- 执照卡片 -->
+<div class="license-card">
+  <div class="card-header">
+    <div>
+      <div class="label">CAAC · UOM</div>
+      <div class="title">民用无人机操控员执照</div>
+    </div>
+    <div class="badge" id="badge-level">视距内</div>
+  </div>
+
+  <div class="card-body">
+    <div class="info-row">
+      <span class="key">姓名</span>
+      <span class="val" id="info-name">张 三</span>
+    </div>
+    <div class="info-row">
+      <span class="key">执照编号</span>
+      <span class="val" id="info-number">UPC-CHN-2026-XXXXXX</span>
+    </div>
+    <div class="info-row">
+      <span class="key">证件号</span>
+      <span class="val" id="info-id">2202**********1234</span>
+    </div>
+    <div class="info-row">
+      <span class="key">机型签注</span>
+      <span class="val" id="info-type">多旋翼 / 直升机 / 固定翼</span>
+    </div>
+    <div class="info-row">
+      <span class="key">等级</span>
+      <span class="val" id="info-level">超视距操控员</span>
+    </div>
+    <div class="info-row">
+      <span class="key">签发日期</span>
+      <span class="val" id="info-issue">2026-08-07</span>
+    </div>
+  </div>
+
+  <div class="card-footer">
+    <div class="validity" id="info-validity">有效期至 2030-08-06</div>
+    <div class="seal">CAAC<br/>UOM</div>
+  </div>
+</div>
+
+<!-- 功能按钮 -->
+<div class="actions">
+  <a class="btn btn-primary" href="https://uom.caac.gov.cn" target="_blank" rel="noopener">
+    <span class="icon">🔍</span>
+    <span>UOM 官方核验</span>
+    <span class="sub">uom.caac.gov.cn</span>
+  </a>
+  <a class="btn btn-accent" href="https://uom.caac.gov.cn" target="_blank" rel="noopener">
+    <span class="icon">📱</span>
+    <span>下载 UOM App</span>
+    <span class="sub">扫码验真必备</span>
+  </a>
+  <button class="btn btn-outline" onclick="copyLicenseNumber()">
+    <span class="icon">📋</span>
+    <span>复制执照编号</span>
+  </button>
+</div>
+
+<!-- 验真说明 -->
+<div class="verify-section">
+  <h3>✅ 查验员核验指引</h3>
+  <ol class="verify-steps">
+    <li>打开 <strong>UOM App</strong> 或访问 <strong>uom.caac.gov.cn</strong></li>
+    <li>进入「执照查验」功能，扫描持票人 <strong>UOM 动态二维码</strong></li>
+    <li>核对姓名、编号、机型签注与本人是否一致</li>
+    <li>确认执照状态为「<strong>有效</strong>」且未过期</li>
+  </ol>
+</div>
+
+<!-- 静态二维码占位 -->
+<div class="qrcode-section">
+  <h3>📌 静态辅助二维码</h3>
+  <div class="qrcode-placeholder" id="qrcode-box">
+    <div class="qr-icon">⬜</div>
+    <div>在此替换为你的<br/>UOM 静态信息二维码</div>
+  </div>
+  <p class="hint">
+    提示：可用 UOM App 导出电子执照页截图，上传至图床生成二维码写入此区域。<br/>
+    静态码仅供辅助识别，<strong>真伪以 UOM 动态核验为准</strong>。
+  </p>
+</div>
+
+<!-- NFC写入提示 -->
+<div class="nfc-tip">
+  💡 <strong>NFC 写入提示：</strong><br/>
+  将此页面的部署地址（如 <code>https://你的用户名.github.io/uom-card/</code>）通过 <strong>NFC Tools</strong> App 写入 NTAG215/216 卡片的 <strong>NDEF URI 记录</strong>。手机碰卡即可自动打开本页。
+</div>
+
+<!-- 免责声明 -->
+<div class="disclaimer">
+  ⚠️ <strong>重要声明：</strong><br/>
+  本页面为个人制作的执照信息快捷展示卡，<strong>非官方证件</strong>，不具备法律效力。<br/>
+  根据 CCAR-92 规定，操控无人机须随身携带有效执照（UOM 电子执照或过渡期实体卡）。<br/>
+  本卡仅作为便捷出示与官方核验入口的辅助工具，所有验真结果以 CAAC UOM 平台为准。
+</div>
+
+<!-- 底部 -->
+<div class="footer">
+  本页遵循 CAAC UOM 公开信息规范 · 不收集任何用户数据<br/>
+  托管建议：GitHub Pages / Vercel / 阿里云 OSS（静态站点）
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon">ℹ️</div>
+    <h3>请使用官方渠道核验</h3>
+    <p>本卡为快捷展示工具，真伪请通过 UOM 官方平台动态二维码核验。</p>
+    <button class="btn-close" onclick="closeModal()">我知道了</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">已复制执照编号</div>
+
+<script>
+  // ===== 配置区：修改为你的真实信息 =====
+  const LICENSE_CONFIG = {
+    name: "魏佳琦",
+    number: "UPC-CHN-2026-XXXXXX",
+    idMasked: "2224**********0416",
+    type: "多旋翼 ",
+    level: "超视距操控员",
+    levelBadge: "超视距机长",
+    issueDate: "2026-08-20",
+    expiryDate: "2030-08-19",
+    // 可选：你的静态二维码图片地址（图床外链）
+    qrcodeImageUrl: ""
+  };
+
+  // ===== 渲染信息 =====
+  function render() {
+    document.getElementById('info-name').textContent = LICENSE_CONFIG.name;
+    document.getElementById('info-number').textContent = LICENSE_CONFIG.number;
+    document.getElementById('info-id').textContent = LICENSE_CONFIG.idMasked;
+    document.getElementById('info-type').textContent = LICENSE_CONFIG.type;
+    document.getElementById('info-level').textContent = LICENSE_CONFIG.level;
+    document.getElementById('info-issue').textContent = LICENSE_CONFIG.issueDate;
+    document.getElementById('info-validity').textContent = `有效期至 ${LICENSE_CONFIG.expiryDate}`;
+    document.getElementById('badge-level').textContent = LICENSE_CONFIG.levelBadge;
+
+    // 静态二维码
+    if (LICENSE_CONFIG.qrcodeImageUrl) {
+      const box = document.getElementById('qrcode-box');
+      box.innerHTML = `<img src="${LICENSE_CONFIG.qrcodeImageUrl}" alt="执照二维码" style="width:160px;height:160px;border-radius:8px;" />`;
+    }
+  }
+
+  // ===== 复制执照编号 =====
+  function copyLicenseNumber() {
+    const num = LICENSE_CONFIG.number;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(showToast).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+  function fallbackCopy() {
+    const ta = document.createElement('textarea');
+    ta.value = LICENSE_CONFIG.number;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    showToast();
+  }
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ===== 弹窗 =====
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  // ===== 初始化 =====
+  render();
+
+  // 检测是否通过 NFC 打开（URL 带 ?nfc=1 参数）
+  const params = new URLSearchParams(location.search);
+  if (params.get('nfc') === '1') {
+    // NFC 触发时显示提示
+    setTimeout(() => {
+      document.getElementById('modal').classList.add('active');
+    }, 800);
+  }
+</script>
+
+</body>
+</html>
